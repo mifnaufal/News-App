@@ -4,117 +4,142 @@ import 'package:timeago/timeago.dart' as timeago;
 import 'package:news_app/models/news_article.dart';
 import 'package:news_app/utils/app_colors.dart';
 
-class NewsCard extends StatelessWidget {
+class NewsCardCompact extends StatelessWidget {
   final NewsArticle article;
   final VoidCallback onTap;
 
-  const NewsCard({Key? key, required this.article, required this.onTap})
-    : super(key: key);
+  const NewsCardCompact({
+    super.key,
+    required this.article,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 12),
       elevation: 2,
-      shadowColor: AppColors.cardShadow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Image
-            if (article.urlToImage != null)
-              ClipRRect(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-                child: CachedNetworkImage(
-                  imageUrl: article.urlToImage!,
-                  height: 200,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Container(
-                    height: 200,
-                    color: AppColors.divider,
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                  errorWidget: (context, url, error) => Container(
-                    height: 200,
-                    color: AppColors.divider,
-                    child: Center(
-                      child: Icon(
-                        Icons.image_not_supported,
-                        size: 40,
-                        color: AppColors.textHint,
-                      ),
-                    ),
-                  ),
-                ),
+            Container(
+              width: 100,
+              height: 100,
+              margin: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: AppColors.divider,
               ),
-
-            Padding(
-              padding: EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Source and Date
-                  Row(
-                    children: [
-                      if (article.source?.name != null) ...[
-                        Expanded(
-                          child: Text(
-                            article.source!.name!,
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: article.urlToImage != null
+                    ? CachedNetworkImage(
+                        imageUrl: article.urlToImage!,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => Container(
+                          color: AppColors.divider,
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                  AppColors.primary),
                             ),
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        SizedBox(width: 8),
-                      ],
-                      if (article.publishedAt != null)
-                        Text(
-                          timeago.format(DateTime.parse(article.publishedAt!)),
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12,
+                        errorWidget: (context, url, error) => Container(
+                          color: AppColors.divider,
+                          child: Icon(
+                            Icons.article_rounded,
+                            size: 24,
+                            color: AppColors.textHint,
                           ),
                         ),
-                    ],
-                  ),
-                  SizedBox(height: 12),
-
-                  // Title
-                  if (article.title != null)
-                    Text(
-                      article.title!,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                        height: 1.3,
+                      )
+                    : Container(
+                        color: AppColors.divider,
+                        child: Icon(
+                          Icons.article_rounded,
+                          size: 24,
+                          color: AppColors.textHint,
+                        ),
                       ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+              ),
+            ),
 
-                  SizedBox(height: 8),
-
-                  // Description
-                  if (article.description != null)
-                    Text(
-                      article.description!,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 14,
-                        height: 1.4,
+            // Content
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 12, 12, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Source and Date
+                    if (article.source?.name != null || article.publishedAt != null)
+                      Row(
+                        children: [
+                          if (article.source?.name != null)
+                            Expanded(
+                              child: Text(
+                                article.source!.name!,
+                                style: TextStyle(
+                                  color: AppColors.primary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          if (article.publishedAt != null)
+                            Text(
+                              timeago.format(DateTime.parse(article.publishedAt!)),
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 10,
+                              ),
+                            ),
+                        ],
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                ],
+
+                    if (article.source?.name != null || article.publishedAt != null)
+                      const SizedBox(height: 6),
+
+                    // Title
+                    if (article.title != null)
+                      Text(
+                        article.title!,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                          height: 1.3,
+                        ),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+
+                    const SizedBox(height: 4),
+
+                    // Description
+                    if (article.description != null)
+                      Text(
+                        article.description!,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                          height: 1.4,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
               ),
             ),
           ],
